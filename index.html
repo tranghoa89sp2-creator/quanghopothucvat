@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phiếu Học Tập Tương Tác: Quang hợp ở thực vật</title>
+    <style>
+        :root {
+            --primary-yellow: #FFD966;
+            --primary-blue: #1F4E79;
+            --primary-pink: #C0007A;
+            --gray-light: #f0f0f0;
+            --gray-border: #cccccc;
+            --correct-green: #28a745;
+            --wrong-red: #dc3545;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #fdfdfd;
+            color: #333;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border: 2px solid var(--gray-border);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        header {
+            background-color: var(--primary-blue);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .student-info {
+            background-color: var(--primary-yellow);
+            padding: 15px;
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            border-bottom: 2px solid var(--gray-border);
+        }
+
+        .student-info div {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .student-info label {
+            font-weight: bold;
+            color: var(--primary-blue);
+        }
+
+        .student-info input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid var(--gray-border);
+            border-radius: 5px;
+            margin-top: 5px;
+        }
+
+        .worksheet-meta {
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+            background: #fff9e6;
+            border-bottom: 1px dashed var(--gray-border);
+        }
+
+        .section {
+            padding: 20px;
+            border-bottom: 1px solid var(--gray-light);
+        }
+
+        .section-title {
+            color: var(--primary-pink);
+            border-left: 5px solid var(--primary-pink);
+            padding-left: 10px;
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+            text-transform: uppercase;
+        }
+
+        .card {
+            border: 1px solid var(--gray-border);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            transition: border 0.3s;
+        }
+
+        /* Drag and Drop Styles */
+        .drag-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px dashed var(--gray-border);
+        }
+
+        .drag-item {
+            background: white;
+            border: 2px solid var(--primary-blue);
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: grab;
+            user-select: none;
+            font-weight: bold;
+        }
+
+        .drop-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .drop-zone {
+            border: 2px solid var(--gray-border);
+            border-radius: 10px;
+            min-height: 80px;
+            padding: 10px;
+            background: #fff;
+        }
+
+        .drop-zone h4 {
+            margin: 0 0 10px 0;
+            color: var(--primary-blue);
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        /* Matching Styles */
+        .match-row {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 10px;
+        }
+        
+        .match-left {
+            flex: 1;
+            text-align: right;
+            font-weight: bold;
+        }
+
+        .match-right {
+            flex: 1;
+        }
+
+        select {
+            padding: 8px;
+            border-radius: 5px;
+            border: 1px solid var(--gray-border);
+            width: 100%;
+        }
+
+        /* Multiple Choice Styles */
+        .options-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .options-list li {
+            margin-bottom: 8px;
+        }
+
+        /* Feedback Styles */
+        .correct-border { border: 3px solid var(--correct-green) !important; }
+        .wrong-border { border: 3px solid var(--wrong-red) !important; }
+        .answer-key {
+            color: var(--correct-green);
+            font-size: 0.9rem;
+            margin-top: 5px;
+            display: none;
+            font-weight: bold;
+        }
+
+        /* Action Buttons */
+        .actions {
+            padding: 30px;
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, opacity 0.2s;
+        }
+
+        .btn:active { transform: scale(0.95); }
+
+        .btn-submit { background-color: var(--primary-blue); color: white; }
+        .btn-reset { background-color: var(--primary-pink); color: white; }
+
+        /* Result Modal */
+        #result-box {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            border: 4px solid var(--primary-blue);
+            padding: 30px;
+            border-radius: 20px;
+            z-index: 1000;
+            text-align: center;
+            box-shadow: 0 0 50px rgba(0,0,0,0.5);
+            min-width: 300px;
+        }
+
+        #overlay {
+            display: none;
+            position: fixed;
+            top:0; left:0; width:100%; height:100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 999;
+        }
+
+        .score-text { font-size: 3rem; color: var(--primary-pink); margin: 10px 0; }
+        .comment-text { font-size: 1.5rem; font-weight: bold; margin-bottom: 20px; }
+
+        @media (max-width: 600px) {
+            .match-row { flex-direction: column; align-items: flex-start; gap: 5px; }
+            .match-left { text-align: left; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>PHIẾU HỌC TẬP TƯƠNG TÁC</h1>
+        <h2>BÀI: QUANG HỢP Ở THỰC VẬT</h2>
+    </header>
+
+    <div class="student-info">
+        <div>
+            <label for="student-name">Họ và tên:</label>
+            <input type="text" id="student-name" placeholder="Nhập tên của em...">
+        </div>
+        <div>
+            <label for="student-class">Lớp:</label>
+            <input type="text" id="student-class" placeholder="Nhập lớp...">
+        </div>
+    </div>
+
+    <div class="worksheet-meta">
+        <span>Môn: Khoa học tự nhiên 7</span>
+        <span>Thời gian: 10 phút</span>
+        <span>Tổng điểm: 10</span>
+    </div>
+
+    <!-- PHẦN A: KÉO THẢ -->
+    <div class="section" id="section-a">
+        <div class="section-title">A. KÉO - THẢ (2 điểm)</div>
+        <p>Câu 1. Em hãy kéo các thành phần sau vào đúng vai trò trong quá trình quang hợp:</p>
+        
+        <div class="drag-container" id="drag-source">
+            <div class="drag-item" draggable="true" id="item1" data-val="Ánh sáng">Ánh sáng</div>
+            <div class="drag-item" draggable="true" id="item2" data-val="Nước">Nước</div>
+            <div class="drag-item" draggable="true" id="item3" data-val="Carbon dioxide">Carbon dioxide</div>
+            <div class="drag-item" draggable="true" id="item4" data-val="Chất hữu cơ">Chất hữu cơ</div>
+            <div class="drag-item" draggable="true" id="item5" data-val="Oxygen">Oxygen</div>
+            <div class="drag-item" draggable="true" id="item6" data-val="Lục lạp">Lục lạp</div>
+        </div>
+
+        <div class="drop-grid">
+            <div class="drop-zone card" id="zone-energy" data-correct="Ánh sáng">
+                <h4>Nguồn năng lượng</h4>
+            </div>
+            <div class="drop-zone card" id="zone-materials" data-correct="Nước,Carbon dioxide">
+                <h4>Nguyên liệu</h4>
+            </div>
+            <div class="drop-zone card" id="zone-location" data-correct="Lục lạp">
+                <h4>Nơi diễn ra</h4>
+            </div>
+            <div class="drop-zone card" id="zone-products" data-correct="Chất hữu cơ,Oxygen">
+                <h4>Sản phẩm</h4>
+            </div>
+        </div>
+        <div class="answer-key" id="key-a">Đáp án: NLượng: Ánh sáng | NL: Nước, CO2 | Nơi: Lục lạp | SP: Chất hữu cơ, Oxygen</div>
+    </div>
+
+    <!-- PHẦN B: NỐI -->
+    <div class="section" id="section-b">
+        <div class="section-title">B. NỐI (2 điểm)</div>
+        <p>Câu 2. Nối các từ ở cột A với vai trò tương ứng ở cột B:</p>
+        
+        <div class="card" id="q-matching">
+            <div class="match-row">
+                <div class="match-left">1. Lá cây</div>
+                <div class="match-right">
+                    <select class="match-select" data-ans="A">
+                        <option value="">-- Chọn đáp án --</option>
+                        <option value="A">Thu nhận ánh sáng</option>
+                        <option value="B">Nơi diễn ra quang hợp</option>
+                        <option value="C">Cung cấp năng lượng</option>
+                        <option value="D">Nguyên liệu tạo chất hữu cơ</option>
+                    </select>
+                </div>
+            </div>
+            <div class="match-row">
+                <div class="match-left">2. Lục lạp</div>
+                <div class="match-right">
+                    <select class="match-select" data-ans="B">
+                        <option value="">-- Chọn đáp án --</option>
+                        <option value="A">Thu nhận ánh sáng</option>
+                        <option value="B">Nơi diễn ra quang hợp</option>
+                        <option value="C">Cung cấp năng lượng</option>
+                        <option value="D">Nguyên liệu tạo chất hữu cơ</option>
+                    </select>
+                </div>
+            </div>
+            <div class="match-row">
+                <div class="match-left">3. CO₂</div>
+                <div class="match-right">
+                    <select class="match-select" data-ans="D">
+                        <option value="">-- Chọn đáp án --</option>
+                        <option value="A">Thu nhận ánh sáng</option>
+                        <option value="B">Nơi diễn ra quang hợp</option>
+                        <option value="C">Cung cấp năng lượng</option>
+                        <option value="D">Nguyên liệu tạo chất hữu cơ</option>
+                    </select>
+                </div>
+            </div>
+            <div class="match-row">
+                <div class="match-left">4. Ánh sáng</div>
+                <div class="match-right">
+                    <select class="match-select" data-ans="C">
+                        <option value="">-- Chọn đáp án --</option>
+                        <option value="A">Thu nhận ánh sáng</option>
+                        <option value="B">Nơi diễn ra quang hợp</option>
+                        <option value="C">Cung cấp năng lượng</option>
+                        <option value="D">Nguyên liệu tạo chất hữu cơ</option>
+                    </select>
+                </div>
+            </div>
+            <div class="answer-key" id="key-b">Đáp án: 1-A, 2-B, 3-D, 4-C</div>
+        </div>
+    </div>
+
+    <!-- PHẦN C: TRẮC NGHIỆM -->
+    <div class="section" id="section-c">
+        <div class="section-title">C. TRẮC NGHIỆM (2 điểm)</div>
+        
+        <div class="card quiz-item" data-ans="B">
+            <p><strong>Câu 3:</strong> Quang hợp là quá trình nào?</p>
+            <ul class="options-list">
+                <li><label><input type="radio" name="q3" value="A"> Tổng hợp chất vô cơ và giải phóng năng lượng.</label></li>
+                <li><label><input type="radio" name="q3" value="B"> Tổng hợp chất hữu cơ và tích trữ năng lượng.</label></li>
+                <li><label><input type="radio" name="q3" value="C"> Phân giải chất hữu cơ và giải phóng năng lượng.</label></li>
+            </ul>
+            <div class="answer-key">Đáp án đúng: B</div>
+        </div>
+
+        <div class="card quiz-item" data-ans="C">
+            <p><strong>Câu 4:</strong> Sản phẩm của quang hợp là?</p>
+            <ul class="options-list">
+                <li><label><input type="radio" name="q4" value="A"> Nước và Carbon dioxide.</label></li>
+                <li><label><input type="radio" name="q4" value="B"> Nước và Oxygen.</label></li>
+                <li><label><input type="radio" name="q4" value="C"> Chất hữu cơ và Oxygen.</label></li>
+            </ul>
+            <div class="answer-key">Đáp án đúng: C</div>
+        </div>
+
+        <div class="card quiz-item" data-ans="B">
+            <p><strong>Câu 5:</strong> Vì sao lá cây thường có màu xanh?</p>
+            <ul class="options-list">
+                <li><label><input type="radio" name="q5" value="A"> Vì nó chứa nhiều nước.</label></li>
+                <li><label><input type="radio" name="q5" value="B"> Vì lục lạp chứa sắc tố diệp lục phản xạ ánh sáng xanh.</label></li>
+                <li><label><input type="radio" name="q5" value="C"> Vì nó hấp thụ toàn bộ ánh sáng màu xanh.</label></li>
+            </ul>
+            <div class="answer-key">Đáp án đúng: B</div>
+        </div>
+
+        <div class="card quiz-item" data-ans="C">
+            <p><strong>Câu 6:</strong> Phương trình dạng chữ đúng của quang hợp là:</p>
+            <div style="background: #f0f4f8; padding: 10px; border-radius: 5px; font-style: italic; margin-bottom: 10px;">
+                (1) + (2) &rarr; [Ánh sáng, Diệp lục] &rarr; (3) + (4)
+            </div>
+            <ul class="options-list">
+                <li><label><input type="radio" name="q6" value="A"> (1) Glucose, (2) Oxygen.</label></li>
+                <li><label><input type="radio" name="q6" value="B"> (3) Nước, (4) Carbon dioxide.</label></li>
+                <li><label><input type="radio" name="q6" value="C"> (1) Nước, (2) Carbon dioxide; (3) Chất hữu cơ, (4) Oxygen.</label></li>
+            </ul>
+            <div class="answer-key">Đáp án đúng: C</div>
+        </div>
+    </div>
+
+    <!-- PHẦN D: ĐÚNG - SAI -->
+    <div class="section" id="section-d">
+        <div class="section-title">D. ĐÚNG – SAI (2 điểm)</div>
+        <table style="width: 100%; border-collapse: collapse;">
+            <tr style="background: var(--primary-blue); color: white;">
+                <th style="padding: 10px; text-align: left;">Phát biểu</th>
+                <th style="padding: 10px; width: 80px;">Đúng</th>
+                <th style="padding: 10px; width: 80px;">Sai</th>
+            </tr>
+            <tr class="tf-item" data-ans="Sai">
+                <td style="padding: 10px; border-bottom: 1px solid var(--gray-border);">a. Quang hợp chỉ xảy ra ở lá cây.</td>
+                <td style="text-align: center; border-bottom: 1px solid var(--gray-border);"><input type="radio" name="tf1" value="Đúng"></td>
+                <td style="text-align: center; border-bottom: 1px solid var(--gray-border);"><input type="radio" name="tf1" value="Sai"></td>
+            </tr>
+            <tr class="tf-item" data-ans="Đúng">
+                <td style="padding: 10px; border-bottom: 1px solid var(--gray-border);">b. Ánh sáng là nguồn năng lượng cho quang hợp.</td>
+                <td style="text-align: center; border-bottom: 1px solid var(--gray-border);"><input type="radio" name="tf2" value="Đúng"></td>
+                <td style="text-align: center; border-bottom: 1px solid var(--gray-border);"><input type="radio" name="tf2" value="Sai"></td>
+            </tr>
+            <tr class="tf-item" data-ans="Sai">
+                <td style="padding: 10px; border-bottom: 1px solid var(--gray-border);">c. Oxygen là nguyên liệu của quá trình quang hợp.</td>
+                <td style="text-align: center; border-bottom: 1px solid var(--gray-border);"><input type="radio" name="tf3" value="Đúng"></td>
+                <td style="text-align: center; border-bottom: 1px solid var(--gray-border);"><input type="radio" name="tf3" value="Sai"></td>
+            </tr>
+            <tr class="tf-item" data-ans="Đúng">
+                <td style="padding: 10px; border-bottom: 1px solid var(--gray-border);">d. Trao đổi chất và chuyển hóa năng lượng diễn ra đồng thời.</td>
+                <td style="text-align: center; border-bottom: 1px solid var(--gray-border);"><input type="radio" name="tf4" value="Đúng"></td>
+                <td style="text-align: center; border-bottom: 1px solid var(--gray-border);"><input type="radio" name="tf4" value="Sai"></td>
+            </tr>
+        </table>
+        <div class="answer-key" id="key-d">Đáp án: a-Sai, b-Đúng, c-Sai, d-Đúng</div>
+    </div>
+
+    <!-- PHẦN E: TÌNH HUỐNG -->
+    <div class="section" id="section-e">
+        <div class="section-title">E. TÌNH HUỐNG (2 điểm)</div>
+        <div class="card" id="q-situation">
+            <p><strong>Câu 8:</strong> Một học sinh cho rằng: <em>"Cây xương rồng không có lá nên không thể thực hiện quá trình quang hợp."</em></p>
+            <p>Theo em, ý kiến đó Đúng hay Sai? Vì sao?</p>
+            
+            <div style="margin-bottom: 15px;">
+                <label><input type="radio" name="cactus" value="Đúng"> Đúng</label> &nbsp;&nbsp;
+                <label><input type="radio" name="cactus" value="Sai" id="cactus-correct"> Sai</label>
+            </div>
+            
+            <textarea id="cactus-explain" style="width: 100%; height: 80px; padding: 10px; border-radius: 5px; border: 1px solid var(--gray-border);" placeholder="Giải thích của em..."></textarea>
+            
+            <div class="answer-key" id="key-e">Đáp án: Sai. Giải thích: Thân cây xương rồng có màu xanh, chứa lục lạp nên vẫn thực hiện được quang hợp.</div>
+        </div>
+    </div>
+
+    <div class="actions">
+        <button class="btn btn-submit" onclick="gradeWorksheet()">CHẤM ĐIỂM</button>
+        <button class="btn btn-reset" onclick="resetWorksheet()">LÀM LẠI</button>
+    </div>
+</div>
+
+<div id="overlay"></div>
+<div id="result-box">
+    <h3>KẾT QUẢ BÀI LÀM</h3>
+    <div id="res-name"></div>
+    <div class="score-text" id="res-score">0/10</div>
+    <div id="res-count">Đúng 0 câu</div>
+    <div class="comment-text" id="res-comment">Gắng lên nhé!</div>
+    <button class="btn btn-submit" onclick="closeResult()">Xem chi tiết lỗi</button>
+</div>
+
+<script>
+    // Drag and Drop Logic
+    const dragItems = document.querySelectorAll('.drag-item');
+    const dropZones = document.querySelectorAll('.drop-zone');
+
+    dragItems.forEach(item => {
+        item.addEventListener('dragstart', e => {
+            e.dataTransfer.setData('text/plain', item.id);
+        });
+    });
+
+    dropZones.forEach(zone => {
+        zone.addEventListener('dragover', e => {
+            e.preventDefault();
+            zone.style.background = "#eef";
+        });
+
+        zone.addEventListener('dragleave', e => {
+            zone.style.background = "white";
+        });
+
+        zone.addEventListener('drop', e => {
+            e.preventDefault();
+            zone.style.background = "white";
+            const id = e.dataTransfer.getData('text');
+            const element = document.getElementById(id);
+            zone.appendChild(element);
+        });
+    });
+
+    // Main Grading Function
+    function gradeWorksheet() {
+        let score = 0;
+        let correctCount = 0;
+
+        // A. Grade Drag & Drop (2 pts)
+        const zonePoints = 0.5;
+        dropZones.forEach(zone => {
+            const correctItems = zone.getAttribute('data-correct').split(',');
+            const currentItems = Array.from(zone.children)
+                                      .filter(c => c.classList.contains('drag-item'))
+                                      .map(c => c.getAttribute('data-val'));
+            
+            let isZoneCorrect = true;
+            if (currentItems.length !== correctItems.length) {
+                isZoneCorrect = false;
+            } else {
+                correctItems.forEach(item => {
+                    if (!currentItems.includes(item)) isZoneCorrect = false;
+                });
+            }
+
+            if (isZoneCorrect) {
+                score += zonePoints;
+                zone.classList.add('correct-border');
+            } else {
+                zone.classList.add('wrong-border');
+            }
+        });
+        document.getElementById('key-a').style.display = 'block';
+
+        // B. Grade Matching (2 pts)
+        const matchSelects = document.querySelectorAll('.match-select');
+        matchSelects.forEach(sel => {
+            if (sel.value === sel.getAttribute('data-ans')) {
+                score += 0.5;
+                sel.classList.add('correct-border');
+            } else {
+                sel.classList.add('wrong-border');
+            }
+        });
+        document.getElementById('key-b').style.display = 'block';
+
+        // C. Grade Multiple Choice (2 pts)
+        const quizItems = document.querySelectorAll('.quiz-item');
+        quizItems.forEach(item => {
+            const selected = item.querySelector('input[type="radio"]:checked');
+            const ans = item.getAttribute('data-ans');
+            const keys = item.querySelectorAll('.answer-key');
+            
+            if (selected && selected.value === ans) {
+                score += 0.5;
+                item.classList.add('correct-border');
+            } else {
+                item.classList.add('wrong-border');
+                keys.forEach(k => k.style.display = 'block');
+            }
+        });
+
+        // D. Grade True/False (2 pts)
+        const tfItems = document.querySelectorAll('.tf-item');
+        tfItems.forEach(item => {
+            const selected = item.querySelector('input[type="radio"]:checked');
+            const ans = item.getAttribute('data-ans');
+            if (selected && selected.value === ans) {
+                score += 0.5;
+                item.style.backgroundColor = "#e8f5e9";
+            } else {
+                item.style.backgroundColor = "#ffebee";
+            }
+        });
+        document.getElementById('key-d').style.display = 'block';
+
+        // E. Situation (2 pts)
+        const sitCard = document.getElementById('q-situation');
+        const cactusRadio = document.querySelector('input[name="cactus"]:checked');
+        const cactusExplain = document.getElementById('cactus-explain').value.toLowerCase();
+        
+        let sitScore = 0;
+        // Phần chọn Đúng/Sai (1đ)
+        if (cactusRadio && cactusRadio.value === "Sai") {
+            sitScore += 1;
+        }
+        // Phần giải thích (1đ) - check từ khóa
+        if (cactusExplain.includes("thân") || cactusExplain.includes("diệp lục") || cactusExplain.includes("lục lạp")) {
+            sitScore += 1;
+        }
+
+        score += sitScore;
+        if (sitScore === 2) sitCard.classList.add('correct-border');
+        else if (sitScore > 0) sitCard.style.border = "3px solid orange";
+        else sitCard.classList.add('wrong-border');
+        document.getElementById('key-e').style.display = 'block';
+
+        // Finalize Result
+        showResult(score);
+    }
+
+    function showResult(score) {
+        const name = document.getElementById('student-name').value || "Học sinh";
+        const resBox = document.getElementById('result-box');
+        const overlay = document.getElementById('overlay');
+        
+        document.getElementById('res-name').innerText = "Chúc mừng: " + name;
+        document.getElementById('res-score').innerText = score.toFixed(1) + "/10";
+        
+        let comment = "";
+        if (score >= 9) comment = "Xuất sắc! 🎉";
+        else if (score >= 7) comment = "Tốt! 👍";
+        else if (score >= 5) comment = "Cần luyện tập thêm! 📖";
+        else comment = "Xem lại bài nhé! ✍️";
+        
+        document.getElementById('res-comment').innerText = comment;
+        
+        resBox.style.display = 'block';
+        overlay.style.display = 'block';
+    }
+
+    function closeResult() {
+        document.getElementById('result-box').style.display = 'none';
+        document.getElementById('overlay').style.display = 'none';
+    }
+
+    function resetWorksheet() {
+        // Reload page is simplest, or manual clear:
+        if (confirm("Em muốn làm lại từ đầu?")) {
+            location.reload();
+        }
+    }
+</script>
+
+</body>
+</html>
